@@ -20,6 +20,10 @@
 .env.production
 .env
 .env.development
+*.env
+vms.env
+development.env
+vendor_ms_kpn/
 ssl
 
 

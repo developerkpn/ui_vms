@@ -82,11 +82,11 @@ export default function LoginPage() {
         setOpenload(false);
         setBtnclicked(false);
         console.log(err);
-        if (!err.response) {
-          alert(err.message);
-        } else {
-          alert(err.response?.data?.message);
-        }
+        const errMsg =
+          typeof err.response?.data?.message === "object"
+            ? err.response?.data?.message?.message || JSON.stringify(err.response?.data?.message)
+            : err.response?.data?.message || err.message;
+        alert(errMsg);
       }
     }
   };

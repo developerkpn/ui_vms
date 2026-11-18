@@ -2060,7 +2060,7 @@ function FormVendorCG() {
                 </AccordionDetails>
               </Accordion>
             )}
-            {loader_data.logrej_counter !== null && (
+            {(loader_data.logrej_counter !== null || ['MDM', 'MGR', 'CEO', 'APPROVER', 'STAFF', 'ADMIN'].includes(emp_role_id)) && loader_data.ticket_id && (
               <Accordion
                 expanded={expanded.panelRejectLog}
                 onChange={e => {
