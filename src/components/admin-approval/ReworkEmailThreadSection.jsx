@@ -1,8 +1,10 @@
 import { Box, Chip, Divider, Stack, Typography } from "@mui/material";
 import { useEffect, useState } from "react";
+import CommentTextWithImages from "src/components/common/CommentTextWithImages";
 import SectionLoadingSkeleton from "src/components/common/SectionLoadingSkeleton";
 import useAxiosPrivate from "src/hooks/useAxiosPrivate";
 import { formatDateTime } from "src/helper/adminApprovalView.js";
+import { formatCommentWithImages } from "src/helper/commentWithImages.js";
 import {
   buildReworkEmailThreadPath,
   normalizeReworkEmailThread,
@@ -70,6 +72,15 @@ function ReworkEmailEntry({ email }) {
       <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 0.5 }}>
         Kepada {email.toEmail || "-"} · {formatDateTime(email.sentAt)}
       </Typography>
+      {email.ccEmails.length > 0 && (
+        <Typography
+          variant="caption"
+          color="text.secondary"
+          sx={{ display: "block", wordBreak: "break-word" }}
+        >
+          CC {email.ccEmails.join(", ")}
+        </Typography>
+      )}
       {failed && email.sendError && (
         <Typography variant="caption" color="error.main" sx={{ display: "block", mt: 0.5 }}>
           {email.sendError}
@@ -81,6 +92,14 @@ function ReworkEmailEntry({ email }) {
       >
         {email.body || "-"}
       </Typography>
+      {/* The images the mail embedded, as the same click-to-preview thumbnails
+          an in-app rework reason shows. */}
+      {email.attachments.length > 0 && (
+        <CommentTextWithImages
+          text={formatCommentWithImages("", email.attachments)}
+          sx={{ mt: 1 }}
+        />
+      )}
 
       {email.replies.length > 0 && (
         <Stack spacing={1} sx={{ mt: 1.5, pl: 2 }}>

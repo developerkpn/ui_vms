@@ -37,6 +37,21 @@ export const REWORK_EMAIL_NOTICE =
   "Request tetap di Master Data - email hanya untuk korespondensi.";
 
 /**
+ * Second caption line under the "Via email" radio: who else receives the mail.
+ * The CC list is resolved by the backend at send time (the Master Data team
+ * plus its configured fixed addresses), so the dialog can only say that it
+ * happens, not list the addresses.
+ */
+export const REWORK_EMAIL_CC_NOTICE = "Tim Master Data otomatis di-CC pada email ini.";
+
+/** Heading of the image picker while the rework goes out as a mail. */
+export const REWORK_EMAIL_ATTACHMENT_TITLE = "Email Attachment";
+
+/** What happens to the images picked there. */
+export const REWORK_EMAIL_ATTACHMENT_CAPTION =
+  "Gambar disisipkan di isi email dan ikut terlampir.";
+
+/**
  * Tail of the success snackbar, and the reason it exists: the list refreshes
  * after a rework, and on this channel the row comes back unchanged. Saying so
  * turns "nothing happened" into "exactly what was supposed to happen".
@@ -253,7 +268,8 @@ export function normalizeReworkEmailTemplate(source) {
  *
  * @param {object} source - Response, envelope, or the row array itself.
  * @returns {{id: string, subject: string, body: string, toEmail: string, sendStatus: string,
- *   sendError: string, sentAt: string|null,
+ *   sendError: string, sentAt: string|null, ccEmails: string[],
+ *   attachments: {name: string, path: string}[],
  *   replies: {fromEmail: string, senderMatches: boolean, receivedAt: string|null, bodyText: string}[]}[]}
  */
 export function normalizeReworkEmailThread(source) {
@@ -275,8 +291,33 @@ export function normalizeReworkEmailThread(source) {
       sendStatus: asText(row.sendStatus ?? row.send_status).toUpperCase() || "SENT",
       sendError: asText(row.sendError ?? row.send_error),
       sentAt: row.sentAt ?? row.sent_at ?? null,
+      ccEmails: normalizeReworkEmailCc(row.ccEmails ?? row.cc_emails),
+      attachments: normalizeReworkEmailAttachments(row.attachments),
       replies: normalizeReworkEmailReplies(row.replies),
     }));
+}
+
+/**
+ * The images a rework mail embeds, as the endpoint wants them: the display
+ * name and the stored path the upload endpoint handed back. Anything without a
+ * path was never uploaded and is dropped; the preview URL and size the picker
+ * keeps for itself stay on the client.
+ *
+ * @param {Array<{name?: string, fileName?: string, path?: string, filePath?: string}>} [images]
+ * @returns {{name: string, path: string}[]}
+ */
+export function normalizeReworkEmailAttachments(images) {
+  if (!Array.isArray(images)) {
+    return [];
+  }
+
+  return images
+    .filter(image => image && typeof image === "object")
+    .map(image => ({
+      name: asText(image.name ?? image.fileName),
+      path: asText(image.path ?? image.filePath),
+    }))
+    .filter(image => image.path !== "");
 }
 
 /**
@@ -322,16 +363,22 @@ export function hasReworkEmailContentError(errors = {}) {
  * @param {string} [params.notifyVia] - Radio value of the notify channel.
  * @param {string} [params.subject] - Edited subject.
  * @param {string} [params.body] - Edited body.
- * @returns {{emailSubject: string, emailBody: string}|{}}
+ * @param {object[]} [params.attachments] - Uploaded images to embed in the mail.
+ * @returns {{emailSubject: string, emailBody: string, emailAttachments?: {name: string, path: string}[]}|{}}
  */
-export function buildReworkEmailPayload({ notifyVia, subject, body } = {}) {
+export function buildReworkEmailPayload({ notifyVia, subject, body, attachments } = {}) {
   if (!isEmailChannel(notifyVia)) {
     return {};
   }
 
+  const emailAttachments = normalizeReworkEmailAttachments(attachments);
+
   return {
     emailSubject: String(subject ?? ""),
     emailBody: String(body ?? ""),
+    // Absent when nothing was attached, so a mail without images keeps sending
+    // byte-for-byte the body it sent before.
+    ...(emailAttachments.length > 0 ? { emailAttachments } : {}),
   };
 }
 
@@ -369,6 +416,14 @@ function buildReworkEmailPath(requestKind, requestId, suffix) {
   const segment =
     asText(requestKind).toUpperCase() === REWORK_EMAIL_KIND_MASS ? "mass" : "single";
   return `/material/requests/${segment}/${encodeURIComponent(id)}/${suffix}`;
+}
+
+// Accepts the list the thread endpoint sends, or the comma separated column
+// value underneath it.
+function normalizeReworkEmailCc(value) {
+  const list = Array.isArray(value) ? value : asText(value).split(",");
+
+  return list.map(asText).filter(email => email !== "");
 }
 
 function normalizeReworkEmailReplies(replies) {

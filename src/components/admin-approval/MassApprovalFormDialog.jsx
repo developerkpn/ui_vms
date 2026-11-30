@@ -106,6 +106,8 @@ import {
   buildReworkEmailPayload,
   deriveReworkEmailReason,
   hasReworkEmailContentError,
+  REWORK_EMAIL_ATTACHMENT_CAPTION,
+  REWORK_EMAIL_ATTACHMENT_TITLE,
   REWORK_EMAIL_KIND_MASS,
   REWORK_EMAIL_REASON_NOTICE,
   validateReworkEmailContent,
@@ -1204,6 +1206,7 @@ export default function MassApprovalFormDialog({
                 notifyVia: reworkEmailChannel,
                 subject: reworkEmailSubject.current,
                 body: reworkEmailBody.current,
+                attachments: decisionImages[MASS_DECISION_REWORK],
               }),
             })
           : {},
@@ -1316,6 +1319,7 @@ export default function MassApprovalFormDialog({
                     notifyVia: reworkEmailChannel,
                     subject: reworkEmailSubject.current,
                     body: reworkEmailBody.current,
+                    attachments: remarkImages,
                   }),
                 }),
                 // Confirmation copy only — the page strips it before POSTing.
@@ -2400,12 +2404,20 @@ export default function MassApprovalFormDialog({
               ]}
             />
           )}
-          {(currentAction === "Reject" || (currentAction === "Rework" && !isReworkEmailReason)) && (
+          {/* On the EMAIL channel the same images are embedded in the mail
+              instead of being appended to the reason. */}
+          {(currentAction === "Reject" || currentAction === "Rework") && (
             <CommentImageInput
               images={remarkImages}
               onChange={setRemarkImages}
               disabled={submitting}
               onUploadingChange={setRemarkImageUploading}
+              {...(currentAction === "Rework" && isReworkEmailReason
+                ? {
+                    title: REWORK_EMAIL_ATTACHMENT_TITLE,
+                    caption: REWORK_EMAIL_ATTACHMENT_CAPTION,
+                  }
+                : {})}
             />
           )}
         </DialogContent>
@@ -2503,8 +2515,10 @@ export default function MassApprovalFormDialog({
               ) : (
                 renderDecisionRemarkField(decisionStep)
               )}
+              {/* On the EMAIL channel the rework step's images are embedded in
+                  the mail instead of being appended to the reason. */}
               {(decisionStep === MASS_DECISION_REJECT ||
-                (decisionStep === MASS_DECISION_REWORK && !isReworkEmailReason)) && (
+                decisionStep === MASS_DECISION_REWORK) && (
                 <CommentImageInput
                   images={decisionImages[decisionStep] || []}
                   onChange={imgs =>
@@ -2512,6 +2526,12 @@ export default function MassApprovalFormDialog({
                   }
                   disabled={submitting}
                   onUploadingChange={setDecisionImageUploading}
+                  {...(decisionStep === MASS_DECISION_REWORK && isReworkEmailReason
+                    ? {
+                        title: REWORK_EMAIL_ATTACHMENT_TITLE,
+                        caption: REWORK_EMAIL_ATTACHMENT_CAPTION,
+                      }
+                    : {})}
                 />
               )}
             </DialogContent>

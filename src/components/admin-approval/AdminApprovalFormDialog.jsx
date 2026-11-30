@@ -89,6 +89,8 @@ import {
   deriveReworkEmailReason,
   hasReworkEmailContentError,
   resolveReworkEmailKind,
+  REWORK_EMAIL_ATTACHMENT_CAPTION,
+  REWORK_EMAIL_ATTACHMENT_TITLE,
   REWORK_EMAIL_REASON_NOTICE,
   validateReworkEmailContent,
 } from "src/helper/reworkEmailThread.js";
@@ -2186,12 +2188,20 @@ export default function AdminApprovalFormDialog({
               ]}
             />
           )}
-          {(currentAction === "Reject" || (currentAction === "Rework" && !isReworkEmailReason)) && (
+          {/* On the EMAIL channel the same images are embedded in the mail
+              instead of being appended to the reason. */}
+          {(currentAction === "Reject" || currentAction === "Rework") && (
             <CommentImageInput
               images={remarkImages}
               onChange={setRemarkImages}
               disabled={submitting}
               onUploadingChange={setRemarkImageUploading}
+              {...(isReworkEmailReason
+                ? {
+                    title: REWORK_EMAIL_ATTACHMENT_TITLE,
+                    caption: REWORK_EMAIL_ATTACHMENT_CAPTION,
+                  }
+                : {})}
             />
           )}
         </DialogContent>
@@ -2255,6 +2265,7 @@ export default function AdminApprovalFormDialog({
                         notifyVia: reworkEmailChannel,
                         subject: reworkEmailSubject.current,
                         body: reworkEmailBody.current,
+                        attachments: remarkImages,
                       }),
                     }),
                     // Confirmation copy only — the page strips it before POSTing.

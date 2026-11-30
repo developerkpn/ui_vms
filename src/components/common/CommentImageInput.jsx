@@ -41,12 +41,16 @@ function formatFileSize(bytes) {
  * @param {(images: Array<{ name: string, path: string, url?: string, size?: number }>) => void} props.onChange
  * @param {boolean} [props.disabled] - Whether submitting or disabled
  * @param {(uploading: boolean) => void} [props.onUploadingChange] - Notify parent of upload state
+ * @param {string} [props.title] - Heading, when the images go somewhere other than the comment
+ * @param {string} [props.caption] - Extra line under the format hint saying where they go
  */
 export default function CommentImageInput({
   images = [],
   onChange,
   disabled = false,
   onUploadingChange,
+  title = "Attachment",
+  caption = "",
 }) {
   const axiosPrivate = useAxiosPrivate();
   const fileInputRef = useRef(null);
@@ -217,11 +221,16 @@ export default function CommentImageInput({
       >
         <Box>
           <Typography variant="subtitle2" sx={{ fontWeight: 800 }}>
-            Attachment
+            {title}
           </Typography>
           <Typography variant="caption" color="text.secondary" sx={{ display: "block" }}>
             Format: PNG, JPG, JPEG, GIF, WEBP · Maks. 10MB per file
           </Typography>
+          {caption && (
+            <Typography variant="caption" color="text.secondary" sx={{ display: "block" }}>
+              {caption}
+            </Typography>
+          )}
         </Box>
 
         <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>

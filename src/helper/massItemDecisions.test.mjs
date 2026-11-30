@@ -133,7 +133,13 @@ test("the decide body carries each action's fields only when some item got it", 
     finalCodeSuffixes: { 11: "001", 12: "002" },
     items: [{ id: 11, base_uom: "PC" }],
     reworkReason: "Lengkapi",
-    reworkDestination: { newApprovers: ["APP-07"], notifyVia: "EMAIL", emailSubject: "S", emailBody: "B" },
+    reworkDestination: {
+      newApprovers: ["APP-07"],
+      notifyVia: "EMAIL",
+      emailSubject: "S",
+      emailBody: "B",
+      emailAttachments: [{ name: "foto.png", path: "attachments/comments/2026-11-30/1_foto.png" }],
+    },
     rejectReason: "Duplikat",
   });
   assert.deepEqual(mixed, {
@@ -150,6 +156,7 @@ test("the decide body carries each action's fields only when some item got it", 
     notifyVia: "EMAIL",
     emailSubject: "S",
     emailBody: "B",
+    emailAttachments: [{ name: "foto.png", path: "attachments/comments/2026-11-30/1_foto.png" }],
     rejectReason: "Duplikat",
   });
 });

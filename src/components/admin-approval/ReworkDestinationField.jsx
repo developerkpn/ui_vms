@@ -31,6 +31,7 @@ import {
 import {
   buildReworkEmailTemplatePath,
   normalizeReworkEmailTemplate,
+  REWORK_EMAIL_CC_NOTICE,
   REWORK_EMAIL_KIND_MASS,
   REWORK_EMAIL_NOTICE,
   REWORK_EMAIL_TEMPLATE_ERROR_TEXT,
@@ -449,8 +450,11 @@ export default function ReworkDestinationField({
               label={
                 <Box>
                   <Typography variant="body2">Via email</Typography>
-                  <Typography variant="caption" color="text.secondary">
+                  <Typography variant="caption" color="text.secondary" sx={{ display: "block" }}>
                     {REWORK_EMAIL_NOTICE}
+                  </Typography>
+                  <Typography variant="caption" color="text.secondary" sx={{ display: "block" }}>
+                    {REWORK_EMAIL_CC_NOTICE}
                   </Typography>
                 </Box>
               }

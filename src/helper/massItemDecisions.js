@@ -272,7 +272,13 @@ export function buildMassDecideRequestBody({
 
   if (summary.counts[MASS_DECISION_REWORK] > 0) {
     body.reworkReason = reworkReason;
-    for (const key of ["newApprovers", "notifyVia", "emailSubject", "emailBody"]) {
+    for (const key of [
+      "newApprovers",
+      "notifyVia",
+      "emailSubject",
+      "emailBody",
+      "emailAttachments",
+    ]) {
       if (reworkDestination?.[key] !== undefined) {
         body[key] = reworkDestination[key];
       }

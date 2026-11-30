@@ -490,7 +490,17 @@ function pickEmailContent(source = {}) {
     return {};
   }
 
-  return { emailSubject: subject, emailBody: body };
+  // The images ride with the draft or not at all: without a subject and body
+  // there is no mail for them to be embedded in.
+  const attachments = source?.emailAttachments;
+
+  return {
+    emailSubject: subject,
+    emailBody: body,
+    ...(Array.isArray(attachments) && attachments.length > 0
+      ? { emailAttachments: attachments }
+      : {}),
+  };
 }
 
 // Every non-MDM step is a manual chain step. Matching on "not MDM" rather than

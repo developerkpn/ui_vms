@@ -296,3 +296,78 @@ test("the success message names a non-requester destination only", () => {
     "Approval 1 - Budi Santoso"
   );
 });
+
+test("an emailed rework carries its embedded images through to both request bodies", () => {
+  const emailAttachments = [
+    { name: "foto.png", path: "attachments/comments/2026-11-30/1_foto.png" },
+  ];
+  const destination = buildReworkDestinationPayload({
+    selectedValue: REWORK_TO_NEW_APPROVER,
+    newApprover: { userId: "APP-07" },
+    notifyVia: NOTIFY_VIA_EMAIL,
+    emailContent: { emailSubject: "Review", emailBody: "Mohon direview.", emailAttachments },
+  });
+
+  assert.deepEqual(destination, {
+    newApprovers: ["APP-07"],
+    notifyVia: NOTIFY_VIA_EMAIL,
+    emailSubject: "Review",
+    emailBody: "Mohon direview.",
+    emailAttachments,
+  });
+  assert.deepEqual(buildSingleReworkRequestBody({ reason: "r", destination }), {
+    reason: "r",
+    ...destination,
+  });
+  assert.deepEqual(buildMassReworkRequestBody({ reason: "r", destination }), {
+    reason: "r",
+    ...destination,
+  });
+});
+
+test("images never travel without a mail to embed them in", () => {
+  const emailAttachments = [
+    { name: "foto.png", path: "attachments/comments/2026-11-30/1_foto.png" },
+  ];
+
+  // In-app notification: no mail, so no images either.
+  assert.deepEqual(
+    buildReworkDestinationPayload({
+      selectedValue: REWORK_TO_NEW_APPROVER,
+      newApprover: { userId: "APP-07" },
+      notifyVia: NOTIFY_VIA_APP,
+      emailContent: { emailSubject: "Review", emailBody: "Mohon direview.", emailAttachments },
+    }),
+    { newApprovers: ["APP-07"], notifyVia: NOTIFY_VIA_APP }
+  );
+
+  // Half a draft is not a mail.
+  assert.deepEqual(
+    buildSingleReworkRequestBody({
+      reason: "r",
+      destination: { newApprovers: ["APP-07"], notifyVia: NOTIFY_VIA_EMAIL, emailAttachments },
+    }),
+    { reason: "r", newApprovers: ["APP-07"], notifyVia: NOTIFY_VIA_EMAIL }
+  );
+
+  // An empty list adds no key.
+  assert.deepEqual(
+    buildSingleReworkRequestBody({
+      reason: "r",
+      destination: {
+        newApprovers: ["APP-07"],
+        notifyVia: NOTIFY_VIA_EMAIL,
+        emailSubject: "S",
+        emailBody: "B",
+        emailAttachments: [],
+      },
+    }),
+    {
+      reason: "r",
+      newApprovers: ["APP-07"],
+      notifyVia: NOTIFY_VIA_EMAIL,
+      emailSubject: "S",
+      emailBody: "B",
+    }
+  );
+});

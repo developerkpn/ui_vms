@@ -147,6 +147,36 @@ test("thread rows are read in either camelCase or the raw column names", () => {
   assert.equal(rows[1].sendStatus, "FAILED");
   assert.equal(rows[1].sendError, "550 mailbox unavailable");
   assert.deepEqual(rows[1].replies, []);
+  // A mail sent before CC and images existed carries neither.
+  assert.deepEqual(rows[0].ccEmails, []);
+  assert.deepEqual(rows[0].attachments, []);
+});
+
+test("thread rows carry who was copied and which images were embedded", () => {
+  const [fromApi, fromColumns] = normalizeReworkEmailThread([
+    {
+      id: 7,
+      ccEmails: ["mdm.one@kpn-corp.com", " agung@kpn-corp.com ", ""],
+      attachments: [
+        { name: "foto.png", path: "attachments/comments/2026-11-30/1_foto.png" },
+        // Never uploaded: nothing to show.
+        { name: "broken" },
+        null,
+      ],
+    },
+    {
+      id: 6,
+      cc_emails: "mdm.one@kpn-corp.com, wildan@kpn-corp.com",
+      attachments: "nope",
+    },
+  ]);
+
+  assert.deepEqual(fromApi.ccEmails, ["mdm.one@kpn-corp.com", "agung@kpn-corp.com"]);
+  assert.deepEqual(fromApi.attachments, [
+    { name: "foto.png", path: "attachments/comments/2026-11-30/1_foto.png" },
+  ]);
+  assert.deepEqual(fromColumns.ccEmails, ["mdm.one@kpn-corp.com", "wildan@kpn-corp.com"]);
+  assert.deepEqual(fromColumns.attachments, []);
 });
 
 test("a reply is only trusted when the backend explicitly says the sender matched", () => {
@@ -253,6 +283,49 @@ test("the EMAIL channel sends the draft byte-for-byte, untrimmed", () => {
   assert.deepEqual(
     buildReworkEmailPayload({ notifyVia: "EMAIL", subject: " Review [VMS#REQ-9] ", body }),
     { emailSubject: " Review [VMS#REQ-9] ", emailBody: body }
+  );
+});
+
+test("the EMAIL channel carries the uploaded images, and only what the endpoint needs of them", () => {
+  assert.deepEqual(
+    buildReworkEmailPayload({
+      notifyVia: "EMAIL",
+      subject: "Review",
+      body: "Mohon direview.",
+      attachments: [
+        {
+          name: "foto.png",
+          path: "attachments/comments/2026-11-30/1_foto.png",
+          // Picker-only fields stay on the client.
+          url: "https://vms.example/material/file/attachments/comments/2026-11-30/1_foto.png",
+          size: 2048,
+        },
+        { fileName: "spec.jpg", filePath: "attachments/comments/2026-11-30/2_spec.jpg" },
+        // Still uploading / failed: no path, so nothing to embed.
+        { name: "pending.png" },
+      ],
+    }),
+    {
+      emailSubject: "Review",
+      emailBody: "Mohon direview.",
+      emailAttachments: [
+        { name: "foto.png", path: "attachments/comments/2026-11-30/1_foto.png" },
+        { name: "spec.jpg", path: "attachments/comments/2026-11-30/2_spec.jpg" },
+      ],
+    }
+  );
+
+  // No image, no key — and never on the APP channel.
+  assert.deepEqual(
+    buildReworkEmailPayload({ notifyVia: "EMAIL", subject: "s", body: "b", attachments: [] }),
+    { emailSubject: "s", emailBody: "b" }
+  );
+  assert.deepEqual(
+    buildReworkEmailPayload({
+      notifyVia: "APP",
+      attachments: [{ name: "foto.png", path: "attachments/comments/2026-11-30/1_foto.png" }],
+    }),
+    {}
   );
 });
 

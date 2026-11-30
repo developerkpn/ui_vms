@@ -11,8 +11,22 @@ import {
 import { useMemo } from "react";
 import CommentTextWithImages from "src/components/common/CommentTextWithImages";
 import { buildMassReworkSummary } from "src/helper/massApprovalDetail.js";
+import { REWORK_EMAIL_KIND_MASS } from "src/helper/reworkEmailThread.js";
+import ReworkEmailThreadSection from "./ReworkEmailThreadSection";
 
-export default function MassReworkStatusDialog({ open, row, onClose }) {
+/**
+ * "View Rework" for a mass batch.
+ *
+ * @param {object} props
+ * @param {boolean} props.open
+ * @param {object} props.row - The batch's list row.
+ * @param {() => void} props.onClose
+ * @param {boolean} [props.showEmailThread] - Also list the rework mails sent for
+ *        the batch and their replies. On for the Master Data / Approver inbox;
+ *        the requester's own list leaves it off, since that correspondence is
+ *        between Master Data and the approver.
+ */
+export default function MassReworkStatusDialog({ open, row, onClose, showEmailThread = false }) {
   const reworkSummary = useMemo(
     () => buildMassReworkSummary(row || {}),
     [row]
@@ -118,6 +132,12 @@ export default function MassReworkStatusDialog({ open, row, onClose }) {
               </Box>
             </Stack>
           </Paper>
+
+          <ReworkEmailThreadSection
+            enabled={open && showEmailThread}
+            requestKind={REWORK_EMAIL_KIND_MASS}
+            requestId={row?.id}
+          />
         </Stack>
       </DialogContent>
     </Dialog>

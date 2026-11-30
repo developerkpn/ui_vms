@@ -37,6 +37,7 @@ import useSessionStore from "src/store/useSessionStore";
 import AdminApprovalFormDialog from "src/components/admin-approval/AdminApprovalFormDialog";
 import MassApprovalFormDialog from "src/components/admin-approval/MassApprovalFormDialog";
 import MassReworkStatusDialog from "src/components/admin-approval/MassReworkStatusDialog";
+import ReworkEmailThreadSection from "src/components/admin-approval/ReworkEmailThreadSection";
 import MassApprovalStatusDialog from "src/components/admin-approval/MassApprovalStatusDialog";
 import ApprovalStatusCard from "src/components/common/ApprovalStatusCard";
 import CommentTextWithImages from "src/components/common/CommentTextWithImages";
@@ -48,6 +49,7 @@ import {
   buildReworkEmailSentMessage,
   isReworkEmailOnlyResult,
   isReworkEmailSendFailed,
+  REWORK_EMAIL_KIND_SINGLE,
   REWORK_EMAIL_SEND_FAILED_MESSAGE,
 } from "src/helper/reworkEmailThread.js";
 import { getSapStatusChip, getStagedMaterialCode, isSapError } from "src/helper/sapStatus.js";
@@ -318,6 +320,15 @@ function ReworkStatusDialog({ open, row, onClose }) {
               </Box>
             </Stack>
           </Paper>
+
+          {/* A rework sent "Via email" changes nothing on the request, so the
+              summary above stays empty for it — the mails and their replies
+              are what there is to see. */}
+          <ReworkEmailThreadSection
+            enabled={open}
+            requestKind={REWORK_EMAIL_KIND_SINGLE}
+            requestId={detail.id}
+          />
         </Stack>
       </DialogContent>
 
@@ -1900,6 +1911,7 @@ export default function AdminApprovalView() {
         open={Boolean(massReworkDialogRow)}
         row={massReworkDialogRow}
         onClose={() => setMassReworkDialogRow(null)}
+        showEmailThread
       />
 
       <MassApprovalStatusDialog
