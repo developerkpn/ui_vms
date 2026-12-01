@@ -428,17 +428,22 @@ test("a failed send is only ever the explicit emailOnly + sent:false pair", () =
 
 test("the derived reason drops the threading token the subject was stamped with", () => {
   assert.equal(
+    deriveReworkEmailReason("Review material [MMS#REQ-9]"),
+    "Dikirim via email: Review material"
+  );
+  // Legacy VMS tokens are stripped just the same.
+  assert.equal(
     deriveReworkEmailReason("Review material [VMS#REQ-9]"),
     "Dikirim via email: Review material"
   );
   // Mid-subject token: the space it leaves behind is collapsed, not doubled.
   assert.equal(
-    deriveReworkEmailReason("Review [VMS#REQ-9] material"),
+    deriveReworkEmailReason("Review [MMS#REQ-9] material"),
     "Dikirim via email: Review material"
   );
   // More than one token, and one carrying a mass batch id.
   assert.equal(
-    deriveReworkEmailReason("[VMS#REQ-9] Review material [VMS#MASS-3]"),
+    deriveReworkEmailReason("[MMS#REQ-9] Review material [VMS#MASS-3]"),
     "Dikirim via email: Review material"
   );
 });
@@ -457,6 +462,7 @@ test("the derived reason is trimmed, and never blank even without a subject left
   );
   // Nothing but a token, or nothing at all: the prefix alone still reads as a
   // reason, so the endpoint's required-reason check can never trip.
+  assert.equal(deriveReworkEmailReason("[MMS#REQ-9]"), "Dikirim via email:");
   assert.equal(deriveReworkEmailReason("[VMS#REQ-9]"), "Dikirim via email:");
   assert.equal(deriveReworkEmailReason("   "), "Dikirim via email:");
   assert.equal(deriveReworkEmailReason(), "Dikirim via email:");

@@ -38,11 +38,12 @@ export const REWORK_EMAIL_NOTICE =
 
 /**
  * Second caption line under the "Via email" radio: who else receives the mail.
- * The CC list is resolved by the backend at send time (the Master Data team
- * plus its configured fixed addresses), so the dialog can only say that it
- * happens, not list the addresses.
+ * Both the requester To address and the CC list (the Master Data team plus its
+ * configured fixed addresses) are resolved by the backend at send time, so the
+ * dialog states what happens without hardcoding dynamic addresses.
  */
-export const REWORK_EMAIL_CC_NOTICE = "Tim Master Data otomatis di-CC pada email ini.";
+export const REWORK_EMAIL_CC_NOTICE =
+  "Requestor otomatis disertakan di TO, dan Tim Master Data otomatis di-CC pada email ini.";
 
 /** Heading of the image picker while the rework goes out as a mail. */
 export const REWORK_EMAIL_ATTACHMENT_TITLE = "Email Attachment";
@@ -128,10 +129,11 @@ export const REWORK_EMAIL_REASON_PREFIX = "Dikirim via email: ";
 /** Longest reason the rework endpoints store in rework_reason. */
 const REWORK_REASON_MAX_LENGTH = 250;
 
-// The threading token the template stamps into every subject ("[VMS#REQ-9]").
-// It is plumbing for matching the reply back to the request, not something a
-// reader of the in-app history needs, so the derived reason drops it.
-const SUBJECT_REQUEST_TOKEN_PATTERN = /\[VMS#[^\]]*\]/g;
+// The threading token the template stamps into every subject ("[MMS#REQ-9]", or
+// legacy "[VMS#REQ-9]"). It is plumbing for matching the reply back to the
+// request, not something a reader of the in-app history needs, so the derived
+// reason drops it.
+const SUBJECT_REQUEST_TOKEN_PATTERN = /\[(?:MMS|VMS)#[^\]]*\]/g;
 
 /** Section heading of the read-only thread in the request detail. */
 export const REWORK_EMAIL_THREAD_TITLE = "Email Rework";
