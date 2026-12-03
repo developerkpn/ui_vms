@@ -473,6 +473,24 @@ test("blue evidence preserves text and highlights shared words across name and d
   assert.deepEqual(matchingTextParts("GASKET", "GAS"), [{ text: "GASKET", matched: false }]);
 });
 
+test("blue evidence highlights numbers when unit spacing differs (e.g. 160 vs 160A)", () => {
+  const withUnit = matchingTextParts("CONTACTOR 160A 3P", { name: "CONTACTOR 160 A" });
+  assert.deepEqual(
+    withUnit.filter(part => part.matched).map(part => part.text),
+    ["CONTACTOR", "160"]
+  );
+  const withSpace = matchingTextParts("CONTACTOR 160 A 3P", { name: "CONTACTOR 160A" });
+  assert.deepEqual(
+    withSpace.filter(part => part.matched).map(part => part.text),
+    ["CONTACTOR", "160"]
+  );
+  const exactUnit = matchingTextParts("CONTACTOR 160A 3P", { name: "CONTACTOR 160A" });
+  assert.deepEqual(
+    exactUnit.filter(part => part.matched).map(part => part.text),
+    ["CONTACTOR", "160A"]
+  );
+});
+
 test("blue evidence recognizes the workbook's zero padding and formatted part numbers", () => {
   for (const name of ["P/N 009650841500", "P/N 0096-508-41500", "POS 0096 508 41500"]) {
     const parts = matchingTextParts(name, "P/N 96508415 CHAMBER STACK KIT");

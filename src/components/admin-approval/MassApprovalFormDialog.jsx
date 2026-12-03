@@ -75,6 +75,7 @@ import {
   MASS_DECISION_REWORK,
   resolveMassItemStateStyle,
   summarizeMassDecisions,
+  resolveMassItems
 } from "src/helper/massItemDecisions.js";
 import {
   applyOptimisticMdmClaim,
@@ -544,12 +545,12 @@ export default function MassApprovalFormDialog({
       const nextSteps = extractClaimedApprovalSteps(response.data);
       setClaimedSteps(
         nextSteps ||
-          // No steps echoed back: optimistically mark this user as the claimer.
-          applyOptimisticMdmClaim({
-            approvalSteps,
-            currentStageLevel: activeStep?.level ?? row?.currentStageLevel ?? null,
-            userId: currentUserId,
-          })
+        // No steps echoed back: optimistically mark this user as the claimer.
+        applyOptimisticMdmClaim({
+          approvalSteps,
+          currentStageLevel: activeStep?.level ?? row?.currentStageLevel ?? null,
+          userId: currentUserId,
+        })
       );
       // Notify the parent so the main inbox table reflects the claim — the batch
       // should no longer show as "unclaimed" to this (or any) MDM user.
@@ -583,11 +584,11 @@ export default function MassApprovalFormDialog({
   );
   const reworkDestinationError = canChooseReworkTarget
     ? validateReworkDestination({
-        selectedValue: reworkTarget,
-        newApprover: reworkNewApprover,
-        requesterIdentifiers: reworkRequester.identifiers,
-        actorIdentifiers: [currentUserId, currentUsername],
-      })
+      selectedValue: reworkTarget,
+      newApprover: reworkNewApprover,
+      requesterIdentifiers: reworkRequester.identifiers,
+      actorIdentifiers: [currentUserId, currentUsername],
+    })
     : "";
   // A mail is only in play on the hand-picked-approver row; every other
   // destination notifies in-app, so its draft is neither shown nor validated.
@@ -1194,21 +1195,21 @@ export default function MassApprovalFormDialog({
         reworkReason: isReworkEmailReason
           ? deriveReworkEmailReason(reworkEmailSubject.current)
           : formatCommentWithImages(
-              decisionRemarks.current[MASS_DECISION_REWORK],
-              decisionImages[MASS_DECISION_REWORK]
-            ),
+            decisionRemarks.current[MASS_DECISION_REWORK],
+            decisionImages[MASS_DECISION_REWORK]
+          ),
         reworkDestination: canChooseReworkTarget
           ? buildReworkDestinationPayload({
-              selectedValue: reworkTarget,
-              newApprover: reworkNewApprover,
-              notifyVia: reworkNotifyVia,
-              emailContent: buildReworkEmailPayload({
-                notifyVia: reworkEmailChannel,
-                subject: reworkEmailSubject.current,
-                body: reworkEmailBody.current,
-                attachments: decisionImages[MASS_DECISION_REWORK],
-              }),
-            })
+            selectedValue: reworkTarget,
+            newApprover: reworkNewApprover,
+            notifyVia: reworkNotifyVia,
+            emailContent: buildReworkEmailPayload({
+              notifyVia: reworkEmailChannel,
+              subject: reworkEmailSubject.current,
+              body: reworkEmailBody.current,
+              attachments: decisionImages[MASS_DECISION_REWORK],
+            }),
+          })
           : {},
         rejectReason: formatCommentWithImages(
           decisionRemarks.current[MASS_DECISION_REJECT],
@@ -1311,26 +1312,26 @@ export default function MassApprovalFormDialog({
         {
           ...(canChooseReworkTarget
             ? {
-                ...buildReworkDestinationPayload({
-                  selectedValue: reworkTarget,
-                  newApprover: reworkNewApprover,
-                  notifyVia: reworkNotifyVia,
-                  emailContent: buildReworkEmailPayload({
-                    notifyVia: reworkEmailChannel,
-                    subject: reworkEmailSubject.current,
-                    body: reworkEmailBody.current,
-                    attachments: remarkImages,
-                  }),
+              ...buildReworkDestinationPayload({
+                selectedValue: reworkTarget,
+                newApprover: reworkNewApprover,
+                notifyVia: reworkNotifyVia,
+                emailContent: buildReworkEmailPayload({
+                  notifyVia: reworkEmailChannel,
+                  subject: reworkEmailSubject.current,
+                  body: reworkEmailBody.current,
+                  attachments: remarkImages,
                 }),
-                // Confirmation copy only — the page strips it before POSTing.
-                reworkDestinationLabel: describeReworkDestination({
-                  slots: reworkSlots,
-                  selectedValue: reworkTarget,
-                }),
-                // Likewise copy-only: the "Via email" snackbar names the address
-                // the mail went to, and only the dialog holds it.
-                reworkRecipientEmail: reworkNewApprover?.email ?? "",
-              }
+              }),
+              // Confirmation copy only — the page strips it before POSTing.
+              reworkDestinationLabel: describeReworkDestination({
+                slots: reworkSlots,
+                selectedValue: reworkTarget,
+              }),
+              // Likewise copy-only: the "Via email" snackbar names the address
+              // the mail went to, and only the dialog holds it.
+              reworkRecipientEmail: reworkNewApprover?.email ?? "",
+            }
             : {}),
           // Rework carries attachment changes too: like Approve, it is a
           // recorded action, so a change made here has a reason attached to it.
@@ -1919,11 +1920,11 @@ export default function MassApprovalFormDialog({
                                       // reachable by keyboard as well as click.
                                       {...(fileUrl
                                         ? {
-                                            component: "button",
-                                            type: "button",
-                                            onClick: () => handleViewAttachment(attachment),
-                                            title: `${attachment.name} — click to view file`,
-                                          }
+                                          component: "button",
+                                          type: "button",
+                                          onClick: () => handleViewAttachment(attachment),
+                                          title: `${attachment.name} — click to view file`,
+                                        }
                                         : { title: attachment.name })}
                                       sx={{
                                         display: "block",
@@ -2414,9 +2415,9 @@ export default function MassApprovalFormDialog({
               onUploadingChange={setRemarkImageUploading}
               {...(currentAction === "Rework" && isReworkEmailReason
                 ? {
-                    title: REWORK_EMAIL_ATTACHMENT_TITLE,
-                    caption: REWORK_EMAIL_ATTACHMENT_CAPTION,
-                  }
+                  title: REWORK_EMAIL_ATTACHMENT_TITLE,
+                  caption: REWORK_EMAIL_ATTACHMENT_CAPTION,
+                }
                 : {})}
             />
           )}
@@ -2519,21 +2520,21 @@ export default function MassApprovalFormDialog({
                   the mail instead of being appended to the reason. */}
               {(decisionStep === MASS_DECISION_REJECT ||
                 decisionStep === MASS_DECISION_REWORK) && (
-                <CommentImageInput
-                  images={decisionImages[decisionStep] || []}
-                  onChange={imgs =>
-                    setDecisionImages(prev => ({ ...prev, [decisionStep]: imgs }))
-                  }
-                  disabled={submitting}
-                  onUploadingChange={setDecisionImageUploading}
-                  {...(decisionStep === MASS_DECISION_REWORK && isReworkEmailReason
-                    ? {
+                  <CommentImageInput
+                    images={decisionImages[decisionStep] || []}
+                    onChange={imgs =>
+                      setDecisionImages(prev => ({ ...prev, [decisionStep]: imgs }))
+                    }
+                    disabled={submitting}
+                    onUploadingChange={setDecisionImageUploading}
+                    {...(decisionStep === MASS_DECISION_REWORK && isReworkEmailReason
+                      ? {
                         title: REWORK_EMAIL_ATTACHMENT_TITLE,
                         caption: REWORK_EMAIL_ATTACHMENT_CAPTION,
                       }
-                    : {})}
-                />
-              )}
+                      : {})}
+                  />
+                )}
             </DialogContent>
             <DialogActions sx={{ px: 3, pb: 2 }}>
               <Button
