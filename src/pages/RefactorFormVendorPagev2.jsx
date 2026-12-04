@@ -47,6 +47,7 @@ import RejectLog from "src/components/common/RejectLog";
 import AiValidationPanel from "src/components/FormVendor/AiValidationPanel";
 import VenBankTableRefactor from "src/components/FormVendor/VenBankTableRefactor";
 import usePermissionStore from "src/store/userPermissionStore";
+import { getVendorFileRegisterOptions } from "src/helper/vendorFileValidation";
 import { useFormCreateNew } from "./create_new/DirectFormCreateNew";
 
 const ventypeList = {
@@ -220,7 +221,7 @@ function RefactorFormVendorPage() {
         return is_exist;
       }
     },
-    [field_rule.fields, emp_role_id, data_form, user_id]
+    [field_rule.condition, field_rule.fields, emp_role_id, data_form, user_id]
   );
 
   useEffect(() => {
@@ -524,6 +525,8 @@ function RefactorFormVendorPage() {
     setIsPTKP(loader_data.data?.ispkp);
   }, [loader_data]);
 
+  const allowUploadFile = !checkFieldRule("upload_file");
+
   useEffect(() => {
     const controller = new AbortController();
     if (compTitle !== "" && chgLocal !== "" && compTitle && chgLocal) {
@@ -537,18 +540,13 @@ function RefactorFormVendorPage() {
             }
           );
           data.data.forEach(item => {
-            if (isTender && item.file_code == "A010") {
-              register(`file_atth.${item.file_code}`, {
-                required: item.file_type,
-              });
-            } else {
-              register(
-                `file_atth.${item.file_code}`,
-                item.is_mandatory && {
-                  required: item.file_type,
-                }
-              );
-            }
+            register(
+              `file_atth.${item.file_code}`,
+              getVendorFileRegisterOptions(item, {
+                allowUpload: allowUploadFile,
+                isTender,
+              })
+            );
             const fileInit = initDataFile
               .filter(element => element.file_type === item.file_code)
               .map(item => item.file_name);
@@ -582,7 +580,18 @@ function RefactorFormVendorPage() {
     return () => {
       controller.abort();
     };
-  }, [compTitle, langCode, chgLocal, loader_data, t, isTender, fields, initDataFile, data_form]);
+  }, [
+    compTitle,
+    langCode,
+    chgLocal,
+    loader_data,
+    t,
+    isTender,
+    fields,
+    initDataFile,
+    data_form,
+    allowUploadFile,
+  ]);
 
   useEffect(() => {
     const firstError = Object.keys(errors).reduce((field, a) => {
@@ -2618,7 +2627,7 @@ function RefactorFormVendorPage() {
                 idParent={loader_data.ven_id}
                 onChildDataChange={setVen_fileFromChild}
                 loadData={loadingInitFile}
-                allow={!checkFieldRule("upload_file")}
+                allow={allowUploadFile}
                 deleteFile={deleteVenFile}
                 requiredFiles={errors && Object.values(errors.file_atth ?? {})}
                 ref={uploadButRef}

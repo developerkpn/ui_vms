@@ -112,7 +112,10 @@
       "Jabatan dari pihak vendor yang mengisi form": "Jabatan dari pihak vendor yang mengisi form",
       "Badan Usaha": "Badan Usaha",
       "Isi 16 digit": "Isi 16 digit",
-      "This form request need approval from C Level, Please make clear description carefully": "Form ini akan meminta approval dari C Level, mohon untuk membuat deskripsi yang jelas dengan hati-hati"
+      "This form request need approval from C Level, Please make clear description carefully": "Form ini akan meminta approval dari C Level, mohon untuk membuat deskripsi yang jelas dengan hati-hati",
+      "Bukti Verifikasi Lapangan – 1": "Bukti Verifikasi Lapangan – 1",
+      "Bukti Verifikasi Lapangan – 2": "Bukti Verifikasi Lapangan – 2",
+      "Bukti Verifikasi Lapangan – 3": "Bukti Verifikasi Lapangan – 3"
     }
   },
   "en": {
@@ -228,7 +231,10 @@
       "Jabatan dari pihak vendor yang mengisi form": "Function of person from vendor who filled the form",
       "Badan Usaha": "Company Entity",
       "Isi 16 digit": "Fill 16 digits",
-      "This form request need approval from C Level, Please make clear description carefully": "This form request need approval from C Level, Please make clear description carefully"
+      "This form request need approval from C Level, Please make clear description carefully": "This form request need approval from C Level, Please make clear description carefully",
+      "Bukti Verifikasi Lapangan – 1": "Field Verification Proof – 1",
+      "Bukti Verifikasi Lapangan – 2": "Field Verification Proof – 2",
+      "Bukti Verifikasi Lapangan – 3": "Field Verification Proof – 3"
     }
   }
 }
