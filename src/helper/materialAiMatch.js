@@ -490,6 +490,14 @@ function evidenceTokens(value) {
     const word = match[0].toUpperCase();
     if (word.length >= 2 && !MATCH_STOP_WORDS.has(word)) {
       tokens.push({ start: match.index, end: match.index + match[0].length, key: word });
+      const unitMatch = /^(\d+(?:\.\d+)?)([A-Za-z]+)$/.exec(match[0]);
+      if (unitMatch && unitMatch[1].length >= 2) {
+        tokens.push({
+          start: match.index,
+          end: match.index + unitMatch[1].length,
+          key: unitMatch[1],
+        });
+      }
       const key = identifierKey(match[0]);
       if (key) tokens.push({ start: match.index, end: match.index + match[0].length, key: `PN:${key}` });
     }
