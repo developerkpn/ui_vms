@@ -1538,57 +1538,16 @@ function CoupaForm() {
                     />
                   </Grid>
                   <Grid item xs={12}></Grid>
-                  <Grid item xs={3}>
-                    <SwitchComponent
-                      name="is_new_npwp"
-                      control={control}
-                      frontlabel={"16 Digit"}
-                      backlabel={"Old"}
+                  <Grid item xs={4}>
+                    <NumericFieldComp
+                      name="npwp"
+                      t={t}
                       disabled={true}
+                      label={t("Tax Number") + (watch("localovs") == "LOCAL" ? " *" : "")}
+                      control={control}
+                      thousandSeparator={false}
+                      allowLeadingZeros={true}
                     />
-                  </Grid>
-                  <Grid item xs={5}>
-                    {watch("is_new_npwp") == true && (
-                      <NumericFieldComp
-                        name="npwp"
-                        t={t}
-                        disabled={true}
-                        label={t("Tax Number") + (watch("localovs") == "LOCAL" ? " *" : "")}
-                        control={control}
-                        thousandSeparator={false}
-                        allowLeadingZeros={true}
-                      />
-                    )}
-                    {watch("is_new_npwp") == false && (
-                      <PatternFieldComp
-                        name="npwp"
-                        t={t}
-                        helperText={"Mohon input hanya nominal tanpa karakter spesial"}
-                        label={t("Tax Number") + (watch("localovs") == "LOCAL" ? " *" : "")}
-                        useplaceholder
-                        format="##.###.###.#-###.###"
-                        mask={"_"}
-                        control={control}
-                        disabled={true}
-                        rules={{
-                          pattern: {
-                            value: /^[0-9.-]+$/,
-                            message:
-                              "format not matched. only numbers (0-9), point (.), and hyphen (-)",
-                          },
-                          minLength: {
-                            value: 20,
-                            message: "Karakter tidak cukup",
-                          },
-                          maxLength: {
-                            value: 21,
-                            message: "Mohon isi dengan lengkap",
-                          },
-                          required:
-                            watch("localovs") == "LOCAL" ? "Please insert this field" : false,
-                        }}
-                      />
-                    )}
                   </Grid>
                   <Grid item xs={4}>
                     <SelectComp
