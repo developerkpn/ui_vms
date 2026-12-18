@@ -27,7 +27,6 @@ import UploadButton from "src/components/common/UploadButton";
 import { useNavigate, useParams } from "react-router-dom";
 import axios, { isAxiosError } from "axios";
 import { TextFieldComp } from "src/components/common/TextFieldComp";
-import SwitchComponent from "src/components/common/SwitchComponent";
 import SelectComp from "src/components/common/SelectComp";
 import CheckboxComp from "src/components/common/CheckboxComp";
 import NumericFieldComp from "src/components/common/NumericFieldComp";
@@ -42,6 +41,7 @@ import { useTheme } from "@mui/material/styles";
 import AutoSelectPurOrg from "src/components/common/AutoSelectPurOrg";
 import { v4 } from "uuid";
 import useTogglePanel, { FormTab } from "src/hooks/useTogglePanel";
+import { getNpwpRules, getNitkuRules } from "src/helper/taxValidation";
 
 import RejectLog from "src/components/common/RejectLog";
 import AiValidationPanel from "src/components/FormVendor/AiValidationPanel";
@@ -124,8 +124,9 @@ function RefactorFormVendorPage() {
     postal_sppkp: "",
     city_sppkp: "",
     ispkp: false,
-    is_new_npwp: false,
+    is_new_npwp: true,
     npwp: "",
+    nitku: "",
     paymthd: "",
     payterm: "",
     company: "",
@@ -169,6 +170,7 @@ function RefactorFormVendorPage() {
     watch,
     formState: { errors, isSubmitting, isValid },
     clearErrors,
+    trigger,
   } = useForm({ defaultValues: defaultValue, mode: "onChange" });
 
   const { fields, append, remove } = useFieldArray({
@@ -285,8 +287,9 @@ function RefactorFormVendorPage() {
         fax: data.fax ? data.fax : "",
         email: data.email ? data.email : "",
         ispkp: data.is_pkp ? data.is_pkp : false,
-        is_new_npwp: data.is_new_npwp ?? false,
+        is_new_npwp: data.is_new_npwp ?? true,
         npwp: data.npwp ? data.npwp : "",
+        nitku: data.nitku ? data.nitku : "",
         paymthd: data.pay_mthd ? data.pay_mthd : "",
         payterm: data.pay_term ? data.pay_term : "I30",
         ppn_type: data.ppn_type ? data.ppn_type : "VAT_11",
@@ -413,6 +416,25 @@ function RefactorFormVendorPage() {
   const funChgIsPTKP = useCallback(item => {
     setIsPTKP(item);
   }, []);
+
+  useEffect(() => {
+    if (!watch("ispkp")) {
+      clearErrors("nitku");
+      trigger("nitku");
+    }
+  }, [watch("ispkp"), clearErrors, trigger]);
+
+  useEffect(() => {
+    if (watch("localovs") === "OVS") {
+      if (!checkFieldRule("npwp")) {
+        setValue("npwp", "");
+        setValue("nitku", "");
+        setValue("ispkp", false);
+      }
+      clearErrors("npwp");
+      clearErrors("nitku");
+    }
+  }, [watch("localovs"), checkFieldRule, setValue, clearErrors]);
   const funChgComp = useCallback(item => {
     setChgComp(item);
     resetField("purchorg");
@@ -1001,12 +1023,13 @@ function RefactorFormVendorPage() {
       telf1: value.telf.trim().split(/-/)[1],
       fax: value.fax.trim().split(/-/)[1],
       email: value.email,
-      is_new_npwp: value.is_new_npwp,
+      is_new_npwp: checkFieldRule("npwp") ? value.is_new_npwp : true,
       is_pkp: value.ispkp,
       is_tender: value.is_tender,
       is_priority: value.is_priority,
       is_interest: value.is_interest,
-      npwp: value.npwp.trim(),
+      npwp: value.npwp ? value.npwp.trim() : "",
+      nitku: value.nitku ? value.nitku.trim() : "",
       pay_mthd: value.paymthd,
       pay_term: value.payterm,
       ppn_type: value.ppn_type,
@@ -2138,80 +2161,48 @@ function RefactorFormVendorPage() {
                       name="ispkp"
                       label="Pengusaha Kena Pajak (PKP)"
                       control={control}
-                      disabled={checkFieldRule("ispkp")}
+                      disabled={checkFieldRule("ispkp") || watch("localovs") === "OVS"}
                       onChangeovr={funChgIsPTKP}
                     />
                   </Grid>
                   <Grid item xs={12}></Grid>
-                  <Grid item xs={2}>
-                    <SwitchComponent
-                      name="is_new_npwp"
+                  <Grid item xs={4}>
+                    <TextFieldComp
+                      name="npwp"
+                      t={t}
+                      disabled={checkFieldRule("npwp") || watch("localovs") === "OVS"}
+                      rules={getNpwpRules(watch("localovs") === "LOCAL", {
+                        disabled: checkFieldRule("npwp") || watch("localovs") === "OVS",
+                      })}
+                      label={t("Tax Number") + (watch("localovs") === "LOCAL" ? " *" : "")}
                       control={control}
-                      frontlabel={"16 Digit"}
-                      backlabel={"Old"}
-                      disabled={checkFieldRule("npwp")}
+                      helperText="16 digit angka tanpa tanda baca"
                     />
                   </Grid>
                   <Grid item xs={4}>
-                    {watch("is_new_npwp") == true && (
-                      <NumericFieldComp
-                        name="npwp"
-                        t={t}
-                        disabled={checkFieldRule("npwp")}
-                        rules={{
-                          required:
-                            watch("localovs") == "LOCAL" ? "Please insert this field" : false,
-                          minLength: {
-                            value: 16,
-                            message: "Isi 16 digit",
-                          },
-                          maxLength: {
-                            value: 16,
-                            message: "Isi 16 digit",
-                          },
-                        }}
-                        label={t("Tax Number") + (watch("localovs") == "LOCAL" ? " *" : "")}
-                        control={control}
-                        thousandSeparator={false}
-                        allowLeadingZeros={true}
-                      />
-                    )}
-                    {watch("is_new_npwp") == false && (
-                      <PatternFieldComp
-                        name="npwp"
-                        t={t}
-                        helperText={"Mohon input hanya nominal tanpa karakter spesial"}
-                        label={t("Tax Number") + (watch("localovs") == "LOCAL" ? " *" : "")}
-                        useplaceholder
-                        format="##.###.###.#-###.###"
-                        mask={"_"}
-                        control={control}
-                        disabled={
-                          checkFieldRule("npwp") ||
-                          watch("ventype") == "OVERSEAS" ||
-                          watch("ventype") == "INTERCOMPANY"
+                    <TextFieldComp
+                      name="nitku"
+                      t={t}
+                      disabled={checkFieldRule("npwp") || watch("localovs") === "OVS"}
+                      rules={getNitkuRules(
+                        Boolean(watch("ispkp")) && watch("localovs") === "LOCAL",
+                        {
+                          disabled: checkFieldRule("npwp") || watch("localovs") === "OVS",
                         }
-                        rules={{
-                          pattern: {
-                            value: /^[0-9.-]+$/,
-                            message:
-                              "format not matched. only numbers (0-9), point (.), and hyphen (-)",
-                          },
-                          minLength: {
-                            value: 20,
-                            message: "Karakter tidak cukup",
-                          },
-                          maxLength: {
-                            value: 21,
-                            message: "Mohon isi dengan lengkap",
-                          },
-                          required:
-                            watch("localovs") == "LOCAL" ? "Please insert this field" : false,
-                        }}
-                      />
-                    )}
+                      )}
+                      label={
+                        t("NITKU") +
+                        (Boolean(watch("ispkp")) && watch("localovs") === "LOCAL" ? " *" : "")
+                      }
+                      control={control}
+                      helperText={
+                        Boolean(watch("ispkp")) && watch("localovs") === "LOCAL"
+                          ? "Wajib diisi untuk vendor PKP, 22 digit angka"
+                          : "22 digit angka (opsional untuk Non-PKP)"
+                      }
+                    />
                   </Grid>
-                  <Grid item xs={3}>
+                  <Grid item xs={4}>
                     <SelectComp
                       name="paymthd"
                       t={t}

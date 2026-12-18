@@ -115,7 +115,17 @@
       "This form request need approval from C Level, Please make clear description carefully": "Form ini akan meminta approval dari C Level, mohon untuk membuat deskripsi yang jelas dengan hati-hati",
       "Bukti Verifikasi Lapangan – 1": "Bukti Verifikasi Lapangan – 1",
       "Bukti Verifikasi Lapangan – 2": "Bukti Verifikasi Lapangan – 2",
-      "Bukti Verifikasi Lapangan – 3": "Bukti Verifikasi Lapangan – 3"
+      "Bukti Verifikasi Lapangan – 3": "Bukti Verifikasi Lapangan – 3",
+      "NITKU": "NITKU",
+      "16 digit angka tanpa tanda baca": "16 digit angka tanpa tanda baca",
+      "Wajib diisi untuk vendor PKP, 22 digit angka": "Wajib diisi untuk vendor PKP, 22 digit angka",
+      "22 digit angka (opsional untuk Non-PKP)": "22 digit angka (opsional untuk Non-PKP)",
+      "Nomor NPWP wajib diisi (16 digit angka)": "Nomor NPWP wajib diisi (16 digit angka)",
+      "Nomor NPWP hanya boleh berisi angka (0-9) tanpa tanda baca": "Nomor NPWP hanya boleh berisi angka (0-9) tanpa tanda baca",
+      "Nomor NPWP harus tepat 16 digit angka": "Nomor NPWP harus tepat 16 digit angka",
+      "NITKU wajib diisi untuk vendor PKP (22 digit angka)": "NITKU wajib diisi untuk vendor PKP (22 digit angka)",
+      "NITKU hanya boleh berisi angka (0-9) tanpa tanda baca": "NITKU hanya boleh berisi angka (0-9) tanpa tanda baca",
+      "NITKU harus tepat 22 digit angka": "NITKU harus tepat 22 digit angka"
     }
   },
   "en": {
@@ -234,7 +244,17 @@
       "This form request need approval from C Level, Please make clear description carefully": "This form request need approval from C Level, Please make clear description carefully",
       "Bukti Verifikasi Lapangan – 1": "Field Verification Proof – 1",
       "Bukti Verifikasi Lapangan – 2": "Field Verification Proof – 2",
-      "Bukti Verifikasi Lapangan – 3": "Field Verification Proof – 3"
+      "Bukti Verifikasi Lapangan – 3": "Field Verification Proof – 3",
+      "NITKU": "NITKU",
+      "16 digit angka tanpa tanda baca": "16 numeric digits without punctuation",
+      "Wajib diisi untuk vendor PKP, 22 digit angka": "Required for PKP vendors, 22 numeric digits",
+      "22 digit angka (opsional untuk Non-PKP)": "22 numeric digits (optional for Non-PKP)",
+      "Nomor NPWP wajib diisi (16 digit angka)": "Tax Number (NPWP) is required (16 numeric digits)",
+      "Nomor NPWP hanya boleh berisi angka (0-9) tanpa tanda baca": "Tax Number (NPWP) must contain digits only (0-9) without punctuation",
+      "Nomor NPWP harus tepat 16 digit angka": "Tax Number (NPWP) must be exactly 16 digits",
+      "NITKU wajib diisi untuk vendor PKP (22 digit angka)": "NITKU is required for PKP vendors (22 numeric digits)",
+      "NITKU hanya boleh berisi angka (0-9) tanpa tanda baca": "NITKU must contain digits only (0-9) without punctuation",
+      "NITKU harus tepat 22 digit angka": "NITKU must be exactly 22 digits"
     }
   }
 }

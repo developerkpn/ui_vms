@@ -27,7 +27,6 @@ import CheckboxComp from "src/components/common/CheckboxComp";
 import NumericFieldComp from "src/components/common/NumericFieldComp";
 import PatternFieldComp from "src/components/common/PatternFieldComp";
 import SelectComp from "src/components/common/SelectComp";
-import SwitchComponent from "src/components/common/SwitchComponent";
 import { TextFieldComp } from "src/components/common/TextFieldComp";
 import useAxiosPrivate from "src/hooks/useAxiosPrivate";
 import useTogglePanel, { FormTab } from "src/hooks/useTogglePanel";
@@ -102,7 +101,7 @@ function CoupaForm() {
     postal_sppkp: "",
     city_sppkp: "",
     ispkp: false,
-    is_new_npwp: false,
+    is_new_npwp: true,
     npwp: "",
     paymthd: "",
     payterm: "",
@@ -276,7 +275,7 @@ function CoupaForm() {
         fax: data.company.fax ? data.company.fax : "",
         email: data.company.email ? data.company.email : "",
         ispkp: data.tax_payment.is_pkp ?? false,
-        is_new_npwp: data.tax_payment.is_new_npwp ?? false,
+        is_new_npwp: data.tax_payment.is_new_npwp ?? true,
         npwp: data.tax_payment.npwp ? data.tax_payment.npwp : "",
         paymthd: data.tax_payment.pay_mthd ? data.tax_payment.pay_mthd.toLowerCase() : "",
         payterm: data.tax_payment.pay_term_code ? data.tax_payment.pay_term_code : "I30",
@@ -1538,57 +1537,14 @@ function CoupaForm() {
                     />
                   </Grid>
                   <Grid item xs={12}></Grid>
-                  <Grid item xs={3}>
-                    <SwitchComponent
-                      name="is_new_npwp"
-                      control={control}
-                      frontlabel={"16 Digit"}
-                      backlabel={"Old"}
+                  <Grid item xs={4}>
+                    <TextFieldComp
+                      name="npwp"
+                      t={t}
                       disabled={true}
+                      label={t("Tax Number") + (watch("localovs") == "LOCAL" ? " *" : "")}
+                      control={control}
                     />
-                  </Grid>
-                  <Grid item xs={5}>
-                    {watch("is_new_npwp") == true && (
-                      <NumericFieldComp
-                        name="npwp"
-                        t={t}
-                        disabled={true}
-                        label={t("Tax Number") + (watch("localovs") == "LOCAL" ? " *" : "")}
-                        control={control}
-                        thousandSeparator={false}
-                        allowLeadingZeros={true}
-                      />
-                    )}
-                    {watch("is_new_npwp") == false && (
-                      <PatternFieldComp
-                        name="npwp"
-                        t={t}
-                        helperText={"Mohon input hanya nominal tanpa karakter spesial"}
-                        label={t("Tax Number") + (watch("localovs") == "LOCAL" ? " *" : "")}
-                        useplaceholder
-                        format="##.###.###.#-###.###"
-                        mask={"_"}
-                        control={control}
-                        disabled={true}
-                        rules={{
-                          pattern: {
-                            value: /^[0-9.-]+$/,
-                            message:
-                              "format not matched. only numbers (0-9), point (.), and hyphen (-)",
-                          },
-                          minLength: {
-                            value: 20,
-                            message: "Karakter tidak cukup",
-                          },
-                          maxLength: {
-                            value: 21,
-                            message: "Mohon isi dengan lengkap",
-                          },
-                          required:
-                            watch("localovs") == "LOCAL" ? "Please insert this field" : false,
-                        }}
-                      />
-                    )}
                   </Grid>
                   <Grid item xs={4}>
                     <SelectComp
