@@ -43,7 +43,6 @@ import { useTheme } from "@mui/material/styles";
 import { v4 } from "uuid";
 import useTogglePanel, { FormTab } from "src/hooks/useTogglePanel";
 import { useMasterFetcher } from "src/hooks/MasterFetcher";
-import { getNpwpRules, getNitkuRules } from "src/helper/taxValidation";
 
 import RejectLog from "src/components/common/RejectLog";
 import AiValidationPanel from "src/components/FormVendor/AiValidationPanel";
@@ -208,11 +207,10 @@ function FormVendorCG() {
     email: "",
     ispkp: false,
     npwp: "",
-    nitku: "",
     paymthd: "", //price_term
     payterm: "C3000B",
     used_tax: "P11A",
-    is_new_npwp: true,
+    is_new_npwp: false,
     currency: "",
     vengroup: "",
     ven_class: "",
@@ -309,25 +307,15 @@ function FormVendorCG() {
     const ven_type = getValues("ventype");
     if (ven_type == "OVERSEAS" || ven_type == "GOVERNMENT") {
       setValue("npwp", "");
-      setValue("nitku", "");
       setValue("ispkp", false);
       clearErrors("npwp");
-      clearErrors("nitku");
       trigger("npwp");
-      trigger("nitku");
     }
     if (ven_type == "PRIVATE") {
       setValue("badan_usaha", "");
       clearErrors("badan_usaha");
     }
   }, [watch("ventype")]);
-
-  useEffect(() => {
-    if (!watch("ispkp")) {
-      clearErrors("nitku");
-      trigger("nitku");
-    }
-  }, [watch("ispkp"), clearErrors, trigger]);
 
   useEffect(() => {
     setBtnclick(false);
@@ -420,8 +408,7 @@ function FormVendorCG() {
           no_telf_pic: data.no_telf_pic ?? "",
           email_pic: data.email_pic ?? "",
           used_tax: data.used_tax == null || data.used_tax == "" ? "P11A" : data.used_tax,
-          is_new_npwp: true,
-          nitku: data.nitku ?? "",
+          is_new_npwp: data.is_new_npwp ?? false,
           ven_class: data.ven_class ?? "",
           badan_usaha: data.badan_usaha ?? "",
           pic_title: data.pic_title ?? "",
@@ -918,9 +905,8 @@ function FormVendorCG() {
       fax: value.fax.trim().split(/-/)[1],
       email: value.email,
       is_pkp: value.ispkp,
-      is_new_npwp: true,
+      is_new_npwp: value.is_new_npwp,
       npwp: value.npwp.trim(),
-      nitku: value.nitku ? value.nitku.trim() : "",
       pay_mthd: value.paymthd,
       pay_term: value.payterm,
       used_tax: value.used_tax,
@@ -1379,7 +1365,7 @@ function FormVendorCG() {
                     </Grid>
                     <Grid item xs={12}></Grid>
                     <Grid item xs={4}>
-                      <TextFieldComp
+                      <NumericFieldComp
                         name="npwp"
                         t={t}
                         disabled={
@@ -1387,53 +1373,24 @@ function FormVendorCG() {
                           watch("ventype") == "OVERSEAS" ||
                           watch("ventype") == "GOVERNMENT"
                         }
-                        rules={getNpwpRules(
-                          !(
-                            watch("ventype") == "OVERSEAS" ||
-                            watch("ventype") == "GOVERNMENT"
-                          )
-                        )}
+                        rules={{
+                          required:
+                            watch("ventype") == "OVERSEAS" || watch("ventype") == "GOVERNMENT"
+                              ? false
+                              : "Please insert this field",
+                          minLength: {
+                            value: 16,
+                            message: "Isi 16 digit",
+                          },
+                          maxLength: {
+                            value: 16,
+                            message: "Isi 16 digit",
+                          },
+                        }}
                         label={t("Tax Number") + " *"}
                         control={control}
-                        helperText="16 digit angka tanpa tanda baca"
-                      />
-                    </Grid>
-                    <Grid item xs={4}>
-                      <TextFieldComp
-                        name="nitku"
-                        t={t}
-                        disabled={
-                          checkFieldRule("npwp") ||
-                          watch("ventype") == "OVERSEAS" ||
-                          watch("ventype") == "GOVERNMENT"
-                        }
-                        rules={getNitkuRules(
-                          watch("ispkp") &&
-                            !(
-                              watch("ventype") == "OVERSEAS" ||
-                              watch("ventype") == "GOVERNMENT"
-                            )
-                        )}
-                        label={
-                          t("NITKU") +
-                          (watch("ispkp") &&
-                          !(
-                            watch("ventype") == "OVERSEAS" ||
-                            watch("ventype") == "GOVERNMENT"
-                          )
-                            ? " *"
-                            : "")
-                        }
-                        control={control}
-                        helperText={
-                          watch("ispkp") &&
-                          !(
-                            watch("ventype") == "OVERSEAS" ||
-                            watch("ventype") == "GOVERNMENT"
-                          )
-                            ? "Wajib diisi untuk vendor PKP, 22 digit angka"
-                            : "22 digit angka (opsional untuk Non-PKP)"
-                        }
+                        thousandSeparator={false}
+                        allowLeadingZeros={true}
                       />
                     </Grid>
                     {(!checkFieldRule("used_tax") || data_form.ticket_stat == false) && (

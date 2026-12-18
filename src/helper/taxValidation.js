@@ -36,20 +36,42 @@ export function validateNitku22(value) {
 
 /**
  * Build react-hook-form validation rules for 16-digit numeric NPWP.
+ * Skips validation when disabled (e.g. overseas vendor or read-only approval steps).
  */
-export function getNpwpRules(isRequired) {
+export function getNpwpRules(isRequired, { disabled = false } = {}) {
+  if (disabled) {
+    return {};
+  }
+  const requiredMessage = "Nomor NPWP wajib diisi (16 digit angka)";
   return {
-    required: isRequired ? "Nomor NPWP wajib diisi (16 digit angka)" : false,
-    validate: validateNpwp16,
+    required: isRequired ? requiredMessage : false,
+    validate: value => {
+      const trimmed = String(value ?? "").trim();
+      if (!trimmed) {
+        return isRequired ? requiredMessage : true;
+      }
+      return validateNpwp16(trimmed);
+    },
   };
 }
 
 /**
  * Build react-hook-form validation rules for 22-digit numeric NITKU.
+ * Skips validation when disabled (e.g. overseas vendor or read-only approval steps).
  */
-export function getNitkuRules(isPkp) {
+export function getNitkuRules(isPkp, { disabled = false } = {}) {
+  if (disabled) {
+    return {};
+  }
+  const requiredMessage = "NITKU wajib diisi untuk vendor PKP (22 digit angka)";
   return {
-    required: isPkp ? "NITKU wajib diisi untuk vendor PKP (22 digit angka)" : false,
-    validate: validateNitku22,
+    required: isPkp ? requiredMessage : false,
+    validate: value => {
+      const trimmed = String(value ?? "").trim();
+      if (!trimmed) {
+        return isPkp ? requiredMessage : true;
+      }
+      return validateNitku22(trimmed);
+    },
   };
 }

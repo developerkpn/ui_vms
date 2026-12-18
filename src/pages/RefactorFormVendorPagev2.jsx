@@ -27,7 +27,6 @@ import UploadButton from "src/components/common/UploadButton";
 import { useNavigate, useParams } from "react-router-dom";
 import axios, { isAxiosError } from "axios";
 import { TextFieldComp } from "src/components/common/TextFieldComp";
-import SwitchComponent from "src/components/common/SwitchComponent";
 import SelectComp from "src/components/common/SelectComp";
 import CheckboxComp from "src/components/common/CheckboxComp";
 import NumericFieldComp from "src/components/common/NumericFieldComp";
@@ -288,7 +287,7 @@ function RefactorFormVendorPage() {
         fax: data.fax ? data.fax : "",
         email: data.email ? data.email : "",
         ispkp: data.is_pkp ? data.is_pkp : false,
-        is_new_npwp: true,
+        is_new_npwp: data.is_new_npwp ?? true,
         npwp: data.npwp ? data.npwp : "",
         nitku: data.nitku ? data.nitku : "",
         paymthd: data.pay_mthd ? data.pay_mthd : "",
@@ -426,15 +425,16 @@ function RefactorFormVendorPage() {
   }, [watch("ispkp"), clearErrors, trigger]);
 
   useEffect(() => {
-    if (
-      watch("localovs") == "OVS" ||
-      watch("ventype") == "OVERSEAS" ||
-      watch("ventype") == "INTERCOMPANY"
-    ) {
+    if (watch("localovs") === "OVS") {
+      if (!checkFieldRule("npwp")) {
+        setValue("npwp", "");
+        setValue("nitku", "");
+        setValue("ispkp", false);
+      }
       clearErrors("npwp");
       clearErrors("nitku");
     }
-  }, [watch("localovs"), watch("ventype"), clearErrors]);
+  }, [watch("localovs"), checkFieldRule, setValue, clearErrors]);
   const funChgComp = useCallback(item => {
     setChgComp(item);
     resetField("purchorg");
@@ -1023,12 +1023,12 @@ function RefactorFormVendorPage() {
       telf1: value.telf.trim().split(/-/)[1],
       fax: value.fax.trim().split(/-/)[1],
       email: value.email,
-      is_new_npwp: true,
+      is_new_npwp: checkFieldRule("npwp") ? value.is_new_npwp : true,
       is_pkp: value.ispkp,
       is_tender: value.is_tender,
       is_priority: value.is_priority,
       is_interest: value.is_interest,
-      npwp: value.npwp.trim(),
+      npwp: value.npwp ? value.npwp.trim() : "",
       nitku: value.nitku ? value.nitku.trim() : "",
       pay_mthd: value.paymthd,
       pay_term: value.payterm,
@@ -2161,7 +2161,7 @@ function RefactorFormVendorPage() {
                       name="ispkp"
                       label="Pengusaha Kena Pajak (PKP)"
                       control={control}
-                      disabled={checkFieldRule("ispkp")}
+                      disabled={checkFieldRule("ispkp") || watch("localovs") === "OVS"}
                       onChangeovr={funChgIsPTKP}
                     />
                   </Grid>
@@ -2170,29 +2170,11 @@ function RefactorFormVendorPage() {
                     <TextFieldComp
                       name="npwp"
                       t={t}
-                      disabled={
-                        checkFieldRule("npwp") ||
-                        watch("localovs") == "OVS" ||
-                        watch("ventype") == "OVERSEAS" ||
-                        watch("ventype") == "INTERCOMPANY"
-                      }
-                      rules={getNpwpRules(
-                        !(
-                          watch("localovs") == "OVS" ||
-                          watch("ventype") == "OVERSEAS" ||
-                          watch("ventype") == "INTERCOMPANY"
-                        )
-                      )}
-                      label={
-                        t("Tax Number") +
-                        (!(
-                          watch("localovs") == "OVS" ||
-                          watch("ventype") == "OVERSEAS" ||
-                          watch("ventype") == "INTERCOMPANY"
-                        )
-                          ? " *"
-                          : "")
-                      }
+                      disabled={checkFieldRule("npwp") || watch("localovs") === "OVS"}
+                      rules={getNpwpRules(watch("localovs") === "LOCAL", {
+                        disabled: checkFieldRule("npwp") || watch("localovs") === "OVS",
+                      })}
+                      label={t("Tax Number") + (watch("localovs") === "LOCAL" ? " *" : "")}
                       control={control}
                       helperText="16 digit angka tanpa tanda baca"
                     />
@@ -2201,39 +2183,20 @@ function RefactorFormVendorPage() {
                     <TextFieldComp
                       name="nitku"
                       t={t}
-                      disabled={
-                        checkFieldRule("npwp") ||
-                        watch("localovs") == "OVS" ||
-                        watch("ventype") == "OVERSEAS" ||
-                        watch("ventype") == "INTERCOMPANY"
-                      }
+                      disabled={checkFieldRule("npwp") || watch("localovs") === "OVS"}
                       rules={getNitkuRules(
-                        watch("ispkp") &&
-                          !(
-                            watch("localovs") == "OVS" ||
-                            watch("ventype") == "OVERSEAS" ||
-                            watch("ventype") == "INTERCOMPANY"
-                          )
+                        Boolean(watch("ispkp")) && watch("localovs") === "LOCAL",
+                        {
+                          disabled: checkFieldRule("npwp") || watch("localovs") === "OVS",
+                        }
                       )}
                       label={
                         t("NITKU") +
-                        (watch("ispkp") &&
-                        !(
-                          watch("localovs") == "OVS" ||
-                          watch("ventype") == "OVERSEAS" ||
-                          watch("ventype") == "INTERCOMPANY"
-                        )
-                          ? " *"
-                          : "")
+                        (Boolean(watch("ispkp")) && watch("localovs") === "LOCAL" ? " *" : "")
                       }
                       control={control}
                       helperText={
-                        watch("ispkp") &&
-                        !(
-                          watch("localovs") == "OVS" ||
-                          watch("ventype") == "OVERSEAS" ||
-                          watch("ventype") == "INTERCOMPANY"
-                        )
+                        Boolean(watch("ispkp")) && watch("localovs") === "LOCAL"
                           ? "Wajib diisi untuk vendor PKP, 22 digit angka"
                           : "22 digit angka (opsional untuk Non-PKP)"
                       }

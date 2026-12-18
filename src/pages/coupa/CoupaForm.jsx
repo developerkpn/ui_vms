@@ -27,7 +27,6 @@ import CheckboxComp from "src/components/common/CheckboxComp";
 import NumericFieldComp from "src/components/common/NumericFieldComp";
 import PatternFieldComp from "src/components/common/PatternFieldComp";
 import SelectComp from "src/components/common/SelectComp";
-import SwitchComponent from "src/components/common/SwitchComponent";
 import { TextFieldComp } from "src/components/common/TextFieldComp";
 import useAxiosPrivate from "src/hooks/useAxiosPrivate";
 import useTogglePanel, { FormTab } from "src/hooks/useTogglePanel";
@@ -102,7 +101,7 @@ function CoupaForm() {
     postal_sppkp: "",
     city_sppkp: "",
     ispkp: false,
-    is_new_npwp: false,
+    is_new_npwp: true,
     npwp: "",
     paymthd: "",
     payterm: "",
@@ -276,7 +275,7 @@ function CoupaForm() {
         fax: data.company.fax ? data.company.fax : "",
         email: data.company.email ? data.company.email : "",
         ispkp: data.tax_payment.is_pkp ?? false,
-        is_new_npwp: data.tax_payment.is_new_npwp ?? false,
+        is_new_npwp: data.tax_payment.is_new_npwp ?? true,
         npwp: data.tax_payment.npwp ? data.tax_payment.npwp : "",
         paymthd: data.tax_payment.pay_mthd ? data.tax_payment.pay_mthd.toLowerCase() : "",
         payterm: data.tax_payment.pay_term_code ? data.tax_payment.pay_term_code : "I30",
@@ -1539,14 +1538,12 @@ function CoupaForm() {
                   </Grid>
                   <Grid item xs={12}></Grid>
                   <Grid item xs={4}>
-                    <NumericFieldComp
+                    <TextFieldComp
                       name="npwp"
                       t={t}
                       disabled={true}
                       label={t("Tax Number") + (watch("localovs") == "LOCAL" ? " *" : "")}
                       control={control}
-                      thousandSeparator={false}
-                      allowLeadingZeros={true}
                     />
                   </Grid>
                   <Grid item xs={4}>
